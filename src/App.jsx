@@ -147,114 +147,191 @@ export default function App() {
   const dailyCount = todayTotal() + dandvat.count;
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden">
+    <div className="min-h-dvh md:flex md:h-dvh md:flex-col md:overflow-hidden">
+
       {/* Header */}
-      <header className="flex-none border-b border-saffron-200/60 bg-saffron-50 px-4 py-3 text-center lg:py-2">
-        <h1 className="font-display text-2xl font-extrabold tracking-tight text-maroon-500 lg:text-3xl">
+      <header className="border-b border-saffron-200/60 bg-saffron-50 px-4 py-3 text-center md:flex-none md:py-3 lg:py-2">
+        <h1 className="font-display text-xl font-extrabold tracking-tight text-maroon-500 md:text-2xl lg:text-3xl">
           Dandvat Pranam
         </h1>
-        <p className="text-xs text-maroon-500/50">
+        <p className="mt-0.5 text-[11px] text-maroon-500/50 md:text-xs">
           Bow with devotion, let technology keep count
         </p>
       </header>
 
-      {/* Main 3-column grid (stacks on mobile) */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-4 overflow-auto p-4 lg:grid-cols-[280px_1fr_300px] lg:overflow-hidden">
+      {/* ======================== MOBILE: simple stacked column ======================== */}
+      <div className="space-y-4 p-4 md:hidden">
 
-        {/* LEFT — Settings (always open on desktop, collapsible on mobile) */}
-        <aside className="order-3 min-h-0 lg:order-1 lg:overflow-y-auto lg:pr-1">
-          {/* Mobile toggle */}
-          <div className="lg:hidden">
-            <Settings
-              settings={settings}
-              onUpdate={setSettings}
-              cameras={cameras}
-              isOpen={settingsOpen}
-              onToggle={() => setSettingsOpen((o) => !o)}
-            />
+        {/* Camera */}
+        <Camera
+          videoRef={pose.videoRef}
+          canvasRef={pose.canvasRef}
+          showSkeleton={settings.showSkeleton}
+          isDetecting={pose.isDetecting}
+          landmarks={pose.landmarks}
+          hasStarted={hasStarted}
+          cameraLabel={pose.activeCameraLabel}
+          cameras={cameras}
+          selectedCamera={settings.selectedCamera}
+          onCameraChange={handleCameraChange}
+        />
+
+        {/* Loading / Error */}
+        {pose.isLoading && hasStarted && (
+          <div className="flex items-center justify-center gap-2 text-xs text-saffron-600">
+            <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+            </svg>
+            Loading pose detection model...
           </div>
-          {/* Desktop — always expanded, no close button */}
-          <div className="hidden lg:block">
-            <Settings
-              settings={settings}
-              onUpdate={setSettings}
-              cameras={cameras}
-              isOpen={true}
-              onToggle={() => {}}
-              closable={false}
-            />
+        )}
+        {pose.error && (
+          <div className="rounded-lg bg-red-50 px-3 py-2 text-center text-xs text-red-600">
+            {pose.error}
           </div>
-        </aside>
+        )}
 
-        {/* CENTER — Camera + Controls */}
-        <main className="order-1 flex min-h-0 flex-col lg:order-2">
-          <div className="flex-1">
-            <Camera
-              videoRef={pose.videoRef}
-              canvasRef={pose.canvasRef}
-              showSkeleton={settings.showSkeleton}
-              isDetecting={pose.isDetecting}
-              landmarks={pose.landmarks}
-              hasStarted={hasStarted}
-              cameraLabel={pose.activeCameraLabel}
-              cameras={cameras}
-              selectedCamera={settings.selectedCamera}
-              onCameraChange={handleCameraChange}
-            />
+        {/* Controls */}
+        <Controls
+          isRunning={timer.isRunning}
+          hasStarted={hasStarted}
+          onStart={handleStart}
+          onPause={handlePause}
+          onReset={handleReset}
+          disabled={pose.isLoading && hasStarted}
+        />
+
+        {/* Counter */}
+        <Counter
+          count={dandvat.count}
+          elapsed={timer.elapsed}
+          poseState={dandvat.state}
+          goal={settings.goalPerDay}
+        />
+
+        {dailyCount > 0 && dailyCount !== dandvat.count && (
+          <div className="text-center text-xs text-maroon-500/50">
+            Today's total: <span className="font-bold">{dailyCount}</span>
           </div>
+        )}
 
-          {/* Loading indicator */}
-          {pose.isLoading && hasStarted && (
-            <div className="mt-2 flex items-center justify-center gap-2 text-sm text-saffron-600">
-              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-              </svg>
-              Loading pose detection model...
-            </div>
-          )}
+        {/* Session History */}
+        <SessionHistory sessions={sessions} onClear={handleClearHistory} />
 
-          {/* Error */}
-          {pose.error && (
-            <div className="mt-2 rounded-xl bg-red-50 px-4 py-2 text-center text-sm text-red-600">
-              {pose.error}
-            </div>
-          )}
+        {/* Settings */}
+        <Settings
+          settings={settings}
+          onUpdate={setSettings}
+          cameras={cameras}
+          isOpen={settingsOpen}
+          onToggle={() => setSettingsOpen((o) => !o)}
+        />
 
-          {/* Controls */}
-          <div className="mt-3 flex-none">
-            <Controls
-              isRunning={timer.isRunning}
-              hasStarted={hasStarted}
-              onStart={handleStart}
-              onPause={handlePause}
-              onReset={handleReset}
-              disabled={pose.isLoading && hasStarted}
-            />
-          </div>
-        </main>
-
-        {/* RIGHT — Counter + History */}
-        <aside className="order-2 flex min-h-0 flex-col gap-4 lg:order-3 lg:overflow-y-auto lg:pl-1">
-          <Counter
-            count={dandvat.count}
-            elapsed={timer.elapsed}
-            poseState={dandvat.state}
-            goal={settings.goalPerDay}
-          />
-
-          {dailyCount > 0 && dailyCount !== dandvat.count && (
-            <div className="text-center text-sm text-maroon-500/50">
-              Today's total: <span className="font-bold">{dailyCount}</span>
-            </div>
-          )}
-
-          <SessionHistory sessions={sessions} onClear={handleClearHistory} />
-        </aside>
+        {/* Footer */}
+        <footer className="pt-2 text-center text-[10px] text-maroon-500/30">
+          Jay Swaminarayan &middot; Dandvat Pranam Counter
+        </footer>
       </div>
 
-      {/* Footer */}
-      <footer className="flex-none border-t border-saffron-200/60 bg-saffron-50 py-1.5 text-center text-xs text-maroon-500/30">
+      {/* ============= TABLET + DESKTOP: grid layout, viewport-fit ============= */}
+      <div className="hidden min-h-0 flex-1 p-4 md:block lg:overflow-hidden">
+        <div className="mx-auto grid h-full max-w-screen-2xl
+                        grid-cols-[1fr_280px] grid-rows-[auto_1fr] gap-4
+                        lg:grid-cols-[260px_1fr_280px] lg:grid-rows-[1fr]">
+
+          {/* SETTINGS — bottom-left on tablet, left column on desktop */}
+          <aside className="order-3 lg:order-1 lg:row-span-1 lg:overflow-y-auto lg:pr-1">
+            {/* Tablet: collapsible */}
+            <div className="lg:hidden">
+              <Settings
+                settings={settings}
+                onUpdate={setSettings}
+                cameras={cameras}
+                isOpen={settingsOpen}
+                onToggle={() => setSettingsOpen((o) => !o)}
+              />
+            </div>
+            {/* Desktop: always open */}
+            <div className="hidden lg:block">
+              <Settings
+                settings={settings}
+                onUpdate={setSettings}
+                cameras={cameras}
+                isOpen={true}
+                onToggle={() => {}}
+                closable={false}
+              />
+            </div>
+          </aside>
+
+          {/* CAMERA + CONTROLS — center */}
+          <main className="order-1 flex min-h-0 flex-col lg:order-2">
+            <div className="flex-1">
+              <Camera
+                videoRef={pose.videoRef}
+                canvasRef={pose.canvasRef}
+                showSkeleton={settings.showSkeleton}
+                isDetecting={pose.isDetecting}
+                landmarks={pose.landmarks}
+                hasStarted={hasStarted}
+                cameraLabel={pose.activeCameraLabel}
+                cameras={cameras}
+                selectedCamera={settings.selectedCamera}
+                onCameraChange={handleCameraChange}
+              />
+            </div>
+
+            {pose.isLoading && hasStarted && (
+              <div className="mt-2 flex items-center justify-center gap-2 text-sm text-saffron-600">
+                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
+                </svg>
+                Loading pose detection model...
+              </div>
+            )}
+
+            {pose.error && (
+              <div className="mt-2 rounded-xl bg-red-50 px-4 py-2 text-center text-sm text-red-600">
+                {pose.error}
+              </div>
+            )}
+
+            <div className="mt-3 flex-none">
+              <Controls
+                isRunning={timer.isRunning}
+                hasStarted={hasStarted}
+                onStart={handleStart}
+                onPause={handlePause}
+                onReset={handleReset}
+                disabled={pose.isLoading && hasStarted}
+              />
+            </div>
+          </main>
+
+          {/* COUNTER + HISTORY — right column */}
+          <aside className="order-2 flex min-h-0 flex-col gap-3 overflow-y-auto lg:order-3 lg:row-span-1 lg:pl-1">
+            <Counter
+              count={dandvat.count}
+              elapsed={timer.elapsed}
+              poseState={dandvat.state}
+              goal={settings.goalPerDay}
+            />
+
+            {dailyCount > 0 && dailyCount !== dandvat.count && (
+              <div className="text-center text-sm text-maroon-500/50">
+                Today's total: <span className="font-bold">{dailyCount}</span>
+              </div>
+            )}
+
+            <SessionHistory sessions={sessions} onClear={handleClearHistory} />
+          </aside>
+        </div>
+      </div>
+
+      {/* Footer — tablet/desktop only (mobile has its own inline) */}
+      <footer className="hidden flex-none border-t border-saffron-200/60 bg-saffron-50 py-1.5 text-center text-xs text-maroon-500/30 md:block">
         Jay Swaminarayan &middot; Dandvat Pranam Counter
       </footer>
     </div>

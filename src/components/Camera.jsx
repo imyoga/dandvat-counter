@@ -42,16 +42,16 @@ export default function Camera({
     <div>
       {/* Camera picker -- always visible when multiple cameras exist */}
       {cameras && cameras.length > 1 && (
-        <div className="mb-2 flex items-center gap-2">
-          <label className="text-xs font-semibold text-maroon-500/60">
+        <div className="mb-1.5 flex items-center gap-1.5 md:mb-2 md:gap-2">
+          <label className="text-[10px] font-semibold text-maroon-500/60 md:text-xs">
             Camera:
           </label>
           <select
             value={selectedCamera || ""}
             onChange={(e) => onCameraChange?.(e.target.value)}
-            className="flex-1 truncate rounded-lg border border-saffron-200 bg-white px-2.5 py-1.5 text-xs
+            className="flex-1 truncate rounded-lg border border-saffron-200 bg-white px-2 py-1 text-[10px]
                        text-maroon-500 focus:border-saffron-500 focus:outline-none focus:ring-2
-                       focus:ring-saffron-500/20"
+                       focus:ring-saffron-500/20 md:px-2.5 md:py-1.5 md:text-xs"
           >
             <option value="">Default camera</option>
             {cameras.map((cam) => (
@@ -63,7 +63,7 @@ export default function Camera({
         </div>
       )}
 
-      <div className="relative w-full overflow-hidden rounded-2xl shadow-xl"
+      <div className="relative w-full overflow-hidden rounded-xl shadow-xl md:rounded-2xl"
            style={{ aspectRatio: "16/9" }}>
 
         {/* Video element is ALWAYS in the DOM so videoRef is valid when stream attaches */}
@@ -88,11 +88,11 @@ export default function Camera({
       {!hasStarted && (
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-saffron-100 to-saffron-200">
           <div className="text-center">
-            <div className="mb-3 text-5xl">🙏</div>
-            <p className="font-display text-lg font-semibold text-maroon-500/70">
+            <div className="mb-2 text-3xl md:mb-3 md:text-5xl">🙏</div>
+            <p className="font-display text-sm font-semibold text-maroon-500/70 md:text-lg">
               Ready to begin
             </p>
-            <p className="mt-1 text-sm text-maroon-500/40">
+            <p className="mt-0.5 text-xs text-maroon-500/40 md:mt-1 md:text-sm">
               Press Start to open camera
             </p>
           </div>
@@ -101,9 +101,9 @@ export default function Camera({
 
       {/* Tracking indicator (only when started) */}
       {hasStarted && (
-        <div className="absolute left-3 top-3 flex items-center gap-2 rounded-full bg-black/50 px-3 py-1.5 text-xs font-medium text-white backdrop-blur-sm">
+        <div className="absolute left-2 top-2 flex items-center gap-1.5 rounded-full bg-black/50 px-2 py-1 text-[10px] font-medium text-white backdrop-blur-sm md:left-3 md:top-3 md:gap-2 md:px-3 md:py-1.5 md:text-xs">
           <span
-            className={`inline-block h-2.5 w-2.5 rounded-full ${
+            className={`inline-block h-2 w-2 rounded-full md:h-2.5 md:w-2.5 ${
               landmarks
                 ? "bg-green-400 shadow-[0_0_6px_rgba(74,222,128,0.6)]"
                 : "bg-red-400 animate-pulse"
@@ -115,21 +115,21 @@ export default function Camera({
 
       {/* Active camera name badge */}
       {hasStarted && cameraLabel && (
-        <div className="absolute right-3 top-3 max-w-[55%] truncate rounded-full bg-black/50 px-3 py-1.5 text-xs font-medium text-white/80 backdrop-blur-sm">
+        <div className="absolute right-2 top-2 hidden max-w-[55%] truncate rounded-full bg-black/50 px-2 py-1 text-[10px] font-medium text-white/80 backdrop-blur-sm sm:block md:right-3 md:top-3 md:px-3 md:py-1.5 md:text-xs">
           {cameraLabel}
         </div>
       )}
 
       {/* Setup guidance -- floats at bottom so camera feed stays visible */}
       {showGuide && hasStarted && (
-        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-4 pb-4 pt-10">
-          <div className="mx-auto max-w-sm rounded-xl bg-white/90 p-4 text-center shadow-2xl backdrop-blur-sm">
-            <h3 className="mb-2 font-display text-base font-bold text-maroon-500">
+        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-3 pb-3 pt-6 md:px-4 md:pb-4 md:pt-10">
+          <div className="mx-auto max-w-sm rounded-lg bg-white/90 p-3 text-center shadow-2xl backdrop-blur-sm md:rounded-xl md:p-4">
+            <h3 className="mb-1.5 font-display text-sm font-bold text-maroon-500 md:mb-2 md:text-base">
               Camera Setup Tips
             </h3>
-            <ul className="space-y-1 text-left text-xs text-maroon-500/80">
+            <ul className="space-y-0.5 text-left text-[10px] text-maroon-500/80 md:space-y-1 md:text-xs">
               {SETUP_TIPS.map((tip, i) => (
-                <li key={i} className="flex items-start gap-1.5">
+                <li key={i} className="flex items-start gap-1 md:gap-1.5">
                   <span className="mt-0.5 text-saffron-500">●</span>
                   {tip}
                 </li>
@@ -137,7 +137,7 @@ export default function Camera({
             </ul>
             <button
               onClick={() => setShowGuide(false)}
-              className="mt-3 rounded-full bg-saffron-500 px-5 py-1.5 text-xs font-semibold text-white shadow transition-all hover:bg-saffron-600 active:scale-95"
+              className="mt-2 rounded-full bg-saffron-500 px-4 py-1 text-[10px] font-semibold text-white shadow transition-all hover:bg-saffron-600 active:scale-95 md:mt-3 md:px-5 md:py-1.5 md:text-xs"
             >
               Got it
             </button>
