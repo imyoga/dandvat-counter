@@ -147,10 +147,10 @@ export default function App() {
   const dailyCount = todayTotal() + dandvat.count;
 
   return (
-    <div className="min-h-dvh md:flex md:h-dvh md:flex-col md:overflow-hidden">
+    <div className="flex min-h-dvh flex-col md:h-dvh md:overflow-hidden">
 
       {/* Header */}
-      <header className="border-b border-saffron-200/60 bg-saffron-50 px-4 py-3 text-center md:flex-none md:py-3 lg:py-2">
+      <header className="flex-none border-b border-saffron-200/60 bg-saffron-50 px-4 py-3 text-center lg:py-2">
         <h1 className="font-display text-xl font-extrabold tracking-tight text-maroon-500 md:text-2xl lg:text-3xl">
           Dandvat Pranam
         </h1>
@@ -159,90 +159,21 @@ export default function App() {
         </p>
       </header>
 
-      {/* ======================== MOBILE: simple stacked column ======================== */}
-      <div className="space-y-4 p-4 md:hidden">
-
-        {/* Camera */}
-        <Camera
-          videoRef={pose.videoRef}
-          canvasRef={pose.canvasRef}
-          showSkeleton={settings.showSkeleton}
-          isDetecting={pose.isDetecting}
-          landmarks={pose.landmarks}
-          hasStarted={hasStarted}
-          cameraLabel={pose.activeCameraLabel}
-          cameras={cameras}
-          selectedCamera={settings.selectedCamera}
-          onCameraChange={handleCameraChange}
-        />
-
-        {/* Loading / Error */}
-        {pose.isLoading && hasStarted && (
-          <div className="flex items-center justify-center gap-2 text-xs text-saffron-600">
-            <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
-            </svg>
-            Loading pose detection model...
-          </div>
-        )}
-        {pose.error && (
-          <div className="rounded-lg bg-red-50 px-3 py-2 text-center text-xs text-red-600">
-            {pose.error}
-          </div>
-        )}
-
-        {/* Controls */}
-        <Controls
-          isRunning={timer.isRunning}
-          hasStarted={hasStarted}
-          onStart={handleStart}
-          onPause={handlePause}
-          onReset={handleReset}
-          disabled={pose.isLoading && hasStarted}
-        />
-
-        {/* Counter */}
-        <Counter
-          count={dandvat.count}
-          elapsed={timer.elapsed}
-          poseState={dandvat.state}
-          goal={settings.goalPerDay}
-        />
-
-        {dailyCount > 0 && dailyCount !== dandvat.count && (
-          <div className="text-center text-xs text-maroon-500/50">
-            Today's total: <span className="font-bold">{dailyCount}</span>
-          </div>
-        )}
-
-        {/* Session History */}
-        <SessionHistory sessions={sessions} onClear={handleClearHistory} />
-
-        {/* Settings */}
-        <Settings
-          settings={settings}
-          onUpdate={setSettings}
-          cameras={cameras}
-          isOpen={settingsOpen}
-          onToggle={() => setSettingsOpen((o) => !o)}
-        />
-
-        {/* Footer */}
-        <footer className="pt-2 text-center text-[10px] text-maroon-500/30">
-          Jay Swaminarayan &middot; Dandvat Pranam Counter
-        </footer>
-      </div>
-
-      {/* ============= TABLET + DESKTOP: grid layout, viewport-fit ============= */}
-      <div className="hidden min-h-0 flex-1 p-4 md:block lg:overflow-hidden">
-        <div className="mx-auto grid h-full max-w-screen-2xl
-                        grid-cols-[1fr_280px] grid-rows-[auto_1fr] gap-4
+      {/*
+        Single unified grid:
+        - Mobile:  1 column, natural scroll, stacked top-to-bottom
+        - Tablet:  2 columns (camera | counter), settings below
+        - Desktop: 3 columns (settings | camera | counter+history), viewport-fit
+      */}
+      <div className="flex-1 overflow-y-auto p-4 md:min-h-0 lg:overflow-hidden">
+        <div className="mx-auto grid max-w-screen-2xl grid-cols-1 gap-4
+                        md:h-full md:grid-cols-[1fr_280px] md:grid-rows-[auto_1fr]
                         lg:grid-cols-[260px_1fr_280px] lg:grid-rows-[1fr]">
 
-          {/* SETTINGS — bottom-left on tablet, left column on desktop */}
-          <aside className="order-3 lg:order-1 lg:row-span-1 lg:overflow-y-auto lg:pr-1">
-            {/* Tablet: collapsible */}
+          {/* SETTINGS — last on mobile, bottom-left on tablet, left col on desktop */}
+          <aside className="order-last
+                            md:order-3 md:col-span-1
+                            lg:order-1 lg:row-span-1 lg:overflow-y-auto lg:pr-1">
             <div className="lg:hidden">
               <Settings
                 settings={settings}
@@ -252,7 +183,6 @@ export default function App() {
                 onToggle={() => setSettingsOpen((o) => !o)}
               />
             </div>
-            {/* Desktop: always open */}
             <div className="hidden lg:block">
               <Settings
                 settings={settings}
@@ -265,9 +195,11 @@ export default function App() {
             </div>
           </aside>
 
-          {/* CAMERA + CONTROLS — center */}
-          <main className="order-1 flex min-h-0 flex-col lg:order-2">
-            <div className="flex-1">
+          {/* CAMERA + CONTROLS — first on mobile, center on tablet/desktop */}
+          <main className="order-1 flex min-h-0 flex-col
+                           md:order-1 md:col-span-1
+                           lg:order-2">
+            <div className="md:flex-1">
               <Camera
                 videoRef={pose.videoRef}
                 canvasRef={pose.canvasRef}
@@ -283,8 +215,8 @@ export default function App() {
             </div>
 
             {pose.isLoading && hasStarted && (
-              <div className="mt-2 flex items-center justify-center gap-2 text-sm text-saffron-600">
-                <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
+              <div className="mt-2 flex items-center justify-center gap-2 text-xs text-saffron-600 md:text-sm">
+                <svg className="h-3.5 w-3.5 animate-spin md:h-4 md:w-4" viewBox="0 0 24 24" fill="none">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z" />
                 </svg>
@@ -293,7 +225,7 @@ export default function App() {
             )}
 
             {pose.error && (
-              <div className="mt-2 rounded-xl bg-red-50 px-4 py-2 text-center text-sm text-red-600">
+              <div className="mt-2 rounded-lg bg-red-50 px-3 py-1.5 text-center text-xs text-red-600 md:rounded-xl md:px-4 md:py-2 md:text-sm">
                 {pose.error}
               </div>
             )}
@@ -310,8 +242,10 @@ export default function App() {
             </div>
           </main>
 
-          {/* COUNTER + HISTORY — right column */}
-          <aside className="order-2 flex min-h-0 flex-col gap-3 overflow-y-auto lg:order-3 lg:row-span-1 lg:pl-1">
+          {/* COUNTER + HISTORY — second on mobile, right col on tablet/desktop */}
+          <aside className="order-2 flex min-h-0 flex-col gap-3
+                            md:order-2 md:row-span-2 md:overflow-y-auto
+                            lg:order-3 lg:row-span-1 lg:pl-1">
             <Counter
               count={dandvat.count}
               elapsed={timer.elapsed}
@@ -320,7 +254,7 @@ export default function App() {
             />
 
             {dailyCount > 0 && dailyCount !== dandvat.count && (
-              <div className="text-center text-sm text-maroon-500/50">
+              <div className="text-center text-xs text-maroon-500/50 md:text-sm">
                 Today's total: <span className="font-bold">{dailyCount}</span>
               </div>
             )}
@@ -330,8 +264,8 @@ export default function App() {
         </div>
       </div>
 
-      {/* Footer — tablet/desktop only (mobile has its own inline) */}
-      <footer className="hidden flex-none border-t border-saffron-200/60 bg-saffron-50 py-1.5 text-center text-xs text-maroon-500/30 md:block">
+      {/* Footer */}
+      <footer className="flex-none border-t border-saffron-200/60 bg-saffron-50 py-1.5 text-center text-[10px] text-maroon-500/30 md:text-xs">
         Jay Swaminarayan &middot; Dandvat Pranam Counter
       </footer>
     </div>
