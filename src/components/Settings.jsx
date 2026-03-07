@@ -4,6 +4,7 @@ export default function Settings({
   cameras,
   isOpen,
   onToggle,
+  closable = true,
 }) {
   if (!isOpen) {
     return (
@@ -24,12 +25,14 @@ export default function Settings({
         <h3 className="font-display text-lg font-bold text-maroon-500">
           Settings
         </h3>
-        <button
-          onClick={onToggle}
-          className="text-sm text-maroon-500/40 underline hover:text-maroon-500"
-        >
-          Close
-        </button>
+        {closable && (
+          <button
+            onClick={onToggle}
+            className="text-sm text-maroon-500/40 underline hover:text-maroon-500"
+          >
+            Close
+          </button>
+        )}
       </div>
 
       <div className="space-y-4">
