@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 
 const SETUP_TIPS = [
   "Place camera at waist height, 6-8 feet away",
@@ -20,6 +20,23 @@ export default function Camera({
   onCameraChange,
 }) {
   const [showGuide, setShowGuide] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const containerRef = useRef(null);
+
+  const toggleFullscreen = useCallback(() => {
+    if (!containerRef.current) return;
+    if (!document.fullscreenElement) {
+      containerRef.current.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  }, []);
+
+  useEffect(() => {
+    const onFsChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onFsChange);
+    return () => document.removeEventListener("fullscreenchange", onFsChange);
+  }, []);
 
   // Show guide when detection starts, auto-dismiss after 8s
   useEffect(() => {
@@ -63,8 +80,11 @@ export default function Camera({
         </div>
       )}
 
-      <div className="relative w-full overflow-hidden rounded-xl shadow-xl md:rounded-2xl"
-           style={{ aspectRatio: "16/9" }}>
+      <div ref={containerRef}
+           className={`relative w-full overflow-hidden rounded-xl shadow-xl md:rounded-2xl ${
+             isFullscreen ? "flex items-center justify-center bg-black !rounded-none" : ""
+           }`}
+           style={isFullscreen ? {} : { aspectRatio: "16/9" }}>
 
         {/* Video element is ALWAYS in the DOM so videoRef is valid when stream attaches */}
         <video
@@ -72,9 +92,11 @@ export default function Camera({
           autoPlay
           playsInline
           muted
-          className={`absolute inset-0 h-full w-full -scale-x-100 object-cover ${
-            hasStarted ? "" : "invisible"
-          }`}
+          className={`-scale-x-100 ${
+            isFullscreen
+              ? "max-h-full max-w-full object-contain"
+              : "absolute inset-0 h-full w-full object-cover"
+          } ${hasStarted ? "" : "invisible"}`}
         />
 
       {showSkeleton && hasStarted && (
@@ -121,7 +143,7 @@ export default function Camera({
       )}
 
       {/* Setup guidance -- floats at bottom so camera feed stays visible */}
-      {showGuide && hasStarted && (
+      {showGuide && hasStarted && !isFullscreen && (
         <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-3 pb-3 pt-6 md:px-4 md:pb-4 md:pt-10">
           <div className="mx-auto max-w-sm rounded-lg bg-white/90 p-3 text-center shadow-2xl backdrop-blur-sm md:rounded-xl md:p-4">
             <h3 className="mb-1.5 font-display text-sm font-bold text-maroon-500 md:mb-2 md:text-base">
@@ -143,6 +165,25 @@ export default function Camera({
             </button>
           </div>
         </div>
+      )}
+
+      {/* Fullscreen toggle button */}
+      {hasStarted && (
+        <button
+          onClick={toggleFullscreen}
+          className="absolute bottom-2 right-2 rounded-lg bg-black/50 p-1.5 text-white/80 backdrop-blur-sm transition-colors hover:bg-black/70 hover:text-white md:bottom-3 md:right-3 md:p-2"
+          title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+        >
+          {isFullscreen ? (
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 9L4 4m0 0v4m0-4h4m6 6l5 5m0 0v-4m0 4h-4M9 15l-5 5m0 0v-4m0 4h4m6-6l5-5m0 0v4m0-4h-4" />
+            </svg>
+          ) : (
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 14H4m0 0v-4m0 4l5-5m11 5h-4m4 0v-4m0 4l-5-5" />
+            </svg>
+          )}
+        </button>
       )}
       </div>
     </div>

@@ -23,28 +23,47 @@ export default function SessionHistory({ sessions, onClear }) {
         </button>
       </div>
 
-      <div className="max-h-40 space-y-1.5 overflow-y-auto md:max-h-60 md:space-y-2">
-        {sessions.slice(0, 20).map((s, i) => (
+      {/* Table header */}
+      <div className="mb-1 grid grid-cols-[28px_1fr_56px_auto] items-center gap-x-2 px-2 text-[9px] font-semibold uppercase tracking-wider text-maroon-500/40 md:grid-cols-[32px_1fr_64px_auto] md:gap-x-3 md:px-3 md:text-[10px]">
+        <span>#</span>
+        <span>Date</span>
+        <span className="text-right">Time</span>
+        <span className="text-right">Count</span>
+      </div>
+
+      {/* Rows */}
+      <div className="max-h-44 overflow-y-auto md:max-h-60">
+        {sessions.slice(0, 30).map((s, i) => (
           <div
             key={i}
-            className="flex items-center justify-between rounded-lg bg-saffron-50 px-3 py-2 text-xs md:px-4 md:py-2.5 md:text-sm"
+            className={`grid grid-cols-[28px_1fr_56px_auto] items-center gap-x-2 whitespace-nowrap rounded-md px-2 py-1.5 text-xs md:grid-cols-[32px_1fr_64px_auto] md:gap-x-3 md:px-3 md:py-2 md:text-sm ${
+              i % 2 === 0 ? "bg-saffron-50" : ""
+            }`}
           >
-            <div>
-              <span className="font-semibold text-maroon-500">
-                {s.count} dandvat{s.count !== 1 ? "s" : ""}
-              </span>
-              <span className="ml-1.5 text-maroon-500/50 md:ml-2">
-                {formatTime(s.duration)}
-              </span>
-            </div>
-            <div className="text-[10px] text-maroon-500/40 md:text-xs">
+            {/* Row number */}
+            <span className="font-mono text-[10px] text-maroon-500/30 md:text-xs">
+              {i + 1}
+            </span>
+
+            {/* Date */}
+            <span className="truncate text-maroon-500/60">
               {new Date(s.date).toLocaleDateString("en-IN", {
                 day: "numeric",
                 month: "short",
                 hour: "2-digit",
                 minute: "2-digit",
               })}
-            </div>
+            </span>
+
+            {/* Duration */}
+            <span className="text-right font-mono text-maroon-500/50">
+              {formatTime(s.duration)}
+            </span>
+
+            {/* Count */}
+            <span className="min-w-[40px] text-right font-semibold text-maroon-500 md:min-w-[48px]">
+              {s.count}
+            </span>
           </div>
         ))}
       </div>
