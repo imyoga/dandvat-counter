@@ -15,6 +15,9 @@ export default function Camera({
   landmarks,
   hasStarted,
   cameraLabel,
+  cameras,
+  selectedCamera,
+  onCameraChange,
 }) {
   const [showGuide, setShowGuide] = useState(false);
 
@@ -36,19 +39,43 @@ export default function Camera({
   }, [landmarks, showGuide]);
 
   return (
-    <div className="relative w-full overflow-hidden rounded-2xl shadow-xl"
-         style={{ aspectRatio: "4/3" }}>
+    <div>
+      {/* Camera picker -- always visible when multiple cameras exist */}
+      {cameras && cameras.length > 1 && (
+        <div className="mb-2 flex items-center gap-2">
+          <label className="text-xs font-semibold text-maroon-500/60">
+            Camera:
+          </label>
+          <select
+            value={selectedCamera || ""}
+            onChange={(e) => onCameraChange?.(e.target.value)}
+            className="flex-1 truncate rounded-lg border border-saffron-200 bg-white px-2.5 py-1.5 text-xs
+                       text-maroon-500 focus:border-saffron-500 focus:outline-none focus:ring-2
+                       focus:ring-saffron-500/20"
+          >
+            <option value="">Default camera</option>
+            {cameras.map((cam) => (
+              <option key={cam.deviceId} value={cam.deviceId}>
+                {cam.label || `Camera ${cam.deviceId.slice(0, 8)}`}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
-      {/* Video element is ALWAYS in the DOM so videoRef is valid when stream attaches */}
-      <video
-        ref={videoRef}
-        autoPlay
-        playsInline
-        muted
-        className={`absolute inset-0 h-full w-full -scale-x-100 object-cover ${
-          hasStarted ? "" : "invisible"
-        }`}
-      />
+      <div className="relative w-full overflow-hidden rounded-2xl shadow-xl"
+           style={{ aspectRatio: "16/9" }}>
+
+        {/* Video element is ALWAYS in the DOM so videoRef is valid when stream attaches */}
+        <video
+          ref={videoRef}
+          autoPlay
+          playsInline
+          muted
+          className={`absolute inset-0 h-full w-full -scale-x-100 object-cover ${
+            hasStarted ? "" : "invisible"
+          }`}
+        />
 
       {showSkeleton && hasStarted && (
         <canvas
@@ -117,6 +144,7 @@ export default function Camera({
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

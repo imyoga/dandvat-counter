@@ -74,7 +74,7 @@ export default function App() {
     prevCountRef.current = dandvat.count;
   }, [dandvat.count]);
 
-  // Enumerate cameras
+  // Enumerate cameras (re-run after hasStarted so labels are available post-permission)
   useEffect(() => {
     async function listCameras() {
       try {
@@ -85,7 +85,7 @@ export default function App() {
       }
     }
     listCameras();
-  }, []);
+  }, [hasStarted]);
 
   // Persist settings
   useEffect(() => {
@@ -127,6 +127,18 @@ export default function App() {
     timer.reset();
   }, [pose, timer, dandvat]);
 
+  const handleCameraChange = useCallback(
+    async (deviceId) => {
+      setSettings((prev) => ({ ...prev, selectedCamera: deviceId }));
+      if (hasStarted) {
+        pose.stopDetection();
+        await pose.startCamera(deviceId);
+        pose.startDetection();
+      }
+    },
+    [hasStarted, pose]
+  );
+
   const handleClearHistory = useCallback(() => {
     clearSessions();
     setSessions([]);
@@ -156,6 +168,9 @@ export default function App() {
           landmarks={pose.landmarks}
           hasStarted={hasStarted}
           cameraLabel={pose.activeCameraLabel}
+          cameras={cameras}
+          selectedCamera={settings.selectedCamera}
+          onCameraChange={handleCameraChange}
         />
       </div>
 

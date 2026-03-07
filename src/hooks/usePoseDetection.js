@@ -51,17 +51,20 @@ export default function usePoseDetection() {
         streamRef.current.getTracks().forEach((t) => t.stop());
       }
 
-      const constraints = {
-        video: {
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-          facingMode: "user",
-          ...(deviceId ? { deviceId: { exact: deviceId } } : {}),
-        },
-        audio: false,
+      const videoConstraints = {
+        width: { ideal: 1280 },
+        height: { ideal: 720 },
       };
+      if (deviceId) {
+        videoConstraints.deviceId = { exact: deviceId };
+      } else {
+        videoConstraints.facingMode = "user";
+      }
 
-      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: videoConstraints,
+        audio: false,
+      });
       streamRef.current = stream;
 
       // Resolve the active camera's label from the track
