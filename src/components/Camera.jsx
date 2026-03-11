@@ -82,7 +82,7 @@ export default function Camera({
 
       <div ref={containerRef}
            className={`relative w-full overflow-hidden rounded-xl shadow-xl md:rounded-2xl ${
-             isFullscreen ? "flex items-center justify-center bg-black !rounded-none" : ""
+             isFullscreen ? "!rounded-none bg-black w-screen h-screen" : ""
            }`}
            style={isFullscreen ? {} : { aspectRatio: "16/9" }}>
 
@@ -92,11 +92,7 @@ export default function Camera({
           autoPlay
           playsInline
           muted
-          className={`-scale-x-100 ${
-            isFullscreen
-              ? "max-h-full max-w-full object-contain"
-              : "absolute inset-0 h-full w-full object-cover"
-          } ${hasStarted ? "" : "invisible"}`}
+          className={`-scale-x-100 absolute inset-0 h-full w-full object-cover ${hasStarted ? "" : "invisible"}`}
         />
 
       {showSkeleton && hasStarted && (
@@ -171,18 +167,21 @@ export default function Camera({
       {hasStarted && (
         <button
           onClick={toggleFullscreen}
-          className="absolute bottom-2 right-2 rounded-lg bg-black/50 p-1.5 text-white/80 backdrop-blur-sm transition-colors hover:bg-black/70 hover:text-white md:bottom-3 md:right-3 md:p-2"
-          title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+          aria-label={isFullscreen ? "Exit fullscreen" : "Enter fullscreen"}
+          className="absolute bottom-2 right-2 flex flex-col items-center gap-0.5 rounded-lg bg-black/50 px-2 py-1.5 text-white/80 backdrop-blur-sm transition-all hover:bg-black/70 hover:text-white md:bottom-3 md:right-3 md:px-2.5 md:py-2"
         >
           {isFullscreen ? (
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 9L4 4m0 0v4m0-4h4m6 6l5 5m0 0v-4m0 4h-4M9 15l-5 5m0 0v-4m0 4h4m6-6l5-5m0 0v4m0-4h-4" />
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M9 3v6H3 M15 3v6h6 M9 21v-6H3 M15 21v-6h6" />
             </svg>
           ) : (
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0 0l-5-5m-7 14H4m0 0v-4m0 4l5-5m11 5h-4m4 0v-4m0 4l-5-5" />
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 md:h-5 md:w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+              <path d="M3 9V3h6 M15 3h6v6 M21 15v6h-6 M9 21H3v-6" />
             </svg>
           )}
+          <span className="text-[9px] font-semibold leading-none md:text-[10px]">
+            {isFullscreen ? "Exit" : "Full"}
+          </span>
         </button>
       )}
       </div>

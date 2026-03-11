@@ -16,29 +16,80 @@ import {
   saveSettings,
 } from "./lib/storage";
 
-function speak(text) {
-  if (!("speechSynthesis" in window)) return;
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.rate = 1.15;
-  utterance.pitch = 0.85;
-  utterance.lang = "hi-IN";
+// Module-level audio singletons (survives re-renders; iOS AudioContext must be created from user gesture)
+let audioCtx = null;
+let cachedVoices = [];
 
-  // Prefer a male Hindi voice if available
-  const voices = speechSynthesis.getVoices();
-  const maleHindi = voices.find(
-    (v) =>
-      v.lang.startsWith("hi") &&
-      (/male/i.test(v.name) || /purus/i.test(v.name) || /masculine/i.test(v.name))
-  );
-  const anyHindi = voices.find((v) => v.lang.startsWith("hi"));
-  if (maleHindi) {
-    utterance.voice = maleHindi;
-  } else if (anyHindi) {
-    utterance.voice = anyHindi;
-    utterance.pitch = 0.7;
+if (typeof window !== "undefined" && "speechSynthesis" in window) {
+  const loadVoices = () => { cachedVoices = speechSynthesis.getVoices(); };
+  speechSynthesis.addEventListener("voiceschanged", loadVoices);
+  loadVoices(); // sync grab for Chrome/desktop where voices are immediately available
+}
+
+function unlockAudio() {
+  if (!audioCtx) {
+    const AudioCtxClass = window.AudioContext || window["webkitAudioContext"];
+    audioCtx = new AudioCtxClass();
+  }
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+
+function playChime() {
+  if (!audioCtx || audioCtx.state !== "running") return;
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(528, now);
+  gain.gain.setValueAtTime(0.35, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+  osc.start(now);
+  osc.stop(now + 0.3);
+}
+
+function speak(text) {
+  if ("speechSynthesis" in window) {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.rate = 1.15;
+    utterance.pitch = 0.85;
+    utterance.lang = "hi-IN";
+
+    // Prefer a male Hindi voice if available (using pre-cached voices)
+    const maleHindi = cachedVoices.find(
+      (v) =>
+        v.lang.startsWith("hi") &&
+        (/male/i.test(v.name) || /purus/i.test(v.name) || /masculine/i.test(v.name))
+    );
+    const anyHindi = cachedVoices.find((v) => v.lang.startsWith("hi"));
+
+    if (maleHindi) {
+      utterance.voice = maleHindi;
+    } else if (anyHindi) {
+      utterance.voice = anyHindi;
+      utterance.pitch = 0.7;
+    } else {
+      // No Hindi voice found (common on iOS) — fall back to chime
+      playChime();
+      return;
+    }
+
+    // Guard against iOS silent failure: speak() accepted but never plays
+    let fallbackTimer = setTimeout(() => {
+      speechSynthesis.cancel();
+      playChime();
+    }, 1000);
+
+    utterance.onstart = () => clearTimeout(fallbackTimer);
+    utterance.onerror = () => { clearTimeout(fallbackTimer); playChime(); };
+
+    speechSynthesis.cancel(); // clear any stalled queue (critical on iOS)
+    speechSynthesis.speak(utterance);
+    return;
   }
 
-  speechSynthesis.speak(utterance);
+  playChime();
 }
 
 export default function App() {
@@ -93,6 +144,7 @@ export default function App() {
   }, [settings]);
 
   const handleStart = useCallback(async () => {
+    unlockAudio(); // unlock iOS AudioContext from user gesture
     if (!hasStarted) {
       await pose.initModel();
       await pose.startCamera(settings.selectedCamera);
